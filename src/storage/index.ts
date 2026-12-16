@@ -10,6 +10,7 @@ import {
 import {
   DEFAULT_PREFERENCES,
   clampSidebarWidth,
+  clampTextFontSize,
   loadPreferences,
   savePreferences,
   type WorkspacePreferences,
@@ -20,6 +21,7 @@ export type { PersistedWorkspace, WorkspacePreferences };
 export {
   DEFAULT_PREFERENCES,
   clampSidebarWidth,
+  clampTextFontSize,
   clearWorkspaceInDb,
   deleteAssetBlob,
   exportPageAsPng,

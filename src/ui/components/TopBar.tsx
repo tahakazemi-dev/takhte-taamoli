@@ -8,6 +8,7 @@ import {
   IconFolderOpen,
   IconInstall,
   IconMoon,
+  IconPdf,
   IconPlus,
   IconRedo,
   IconSaveJson,
@@ -210,6 +211,16 @@ export function TopBar({ board, pwa, onInstallClick }: TopBarProps) {
           aria-label="دانلود تصویر"
         >
           <IconDownload />
+        </button>
+        <button
+          type="button"
+          className="icon-btn"
+          disabled={board.exportingPdf}
+          onClick={() => void board.exportPdf()}
+          title={board.exportingPdf ? 'در حال ساخت فایل PDF...' : 'خروجی PDF از تمام صفحات'}
+          aria-label="خروجی PDF"
+        >
+          <IconPdf />
         </button>
         <button
           type="button"

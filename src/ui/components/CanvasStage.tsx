@@ -28,6 +28,7 @@ import type {
   TextObjectData,
 } from '@/types/board';
 import { IconCheck } from '@/ui/icons/Icons';
+import { fa } from '@/utils/persian';
 
 interface CanvasStageProps {
   readonly board: BoardController;
@@ -121,7 +122,9 @@ export function CanvasStage({ board }: CanvasStageProps) {
   const interactionRef = useRef<DragInteraction | null>(null);
 
   const activeStrokeRef = useRef<Stroke | null>(null);
+  const committedStrokeIdRef = useRef<string | null>(null);
   const draftShapeRef = useRef<BoardObjectBase | null>(null);
+  const committedShapeIdRef = useRef<string | null>(null);
   const eraserCursorRef = useRef<{ x: number; y: number; radius: number } | null>(null);
   const laserTrailRef = useRef<LaserPoint[]>([]);
 
@@ -176,6 +179,21 @@ export function CanvasStage({ board }: CanvasStageProps) {
       laserTrailRef.current = laserTrailRef.current.filter((p) => now - p.time < 700);
     }
 
+    if (
+      committedStrokeIdRef.current &&
+      page.strokes.some((s) => s.id === committedStrokeIdRef.current)
+    ) {
+      activeStrokeRef.current = null;
+      committedStrokeIdRef.current = null;
+    }
+    if (
+      committedShapeIdRef.current &&
+      page.objects.some((o) => o.id === committedShapeIdRef.current)
+    ) {
+      draftShapeRef.current = null;
+      committedShapeIdRef.current = null;
+    }
+
     const pageToRender = draftShapeRef.current
       ? { ...page, objects: [...page.objects, draftShapeRef.current] }
       : page;
@@ -199,15 +217,21 @@ export function CanvasStage({ board }: CanvasStageProps) {
     page,
   ]);
 
+  const drawFrameRef = useRef(drawFrame);
+  drawFrameRef.current = drawFrame;
+
   const scheduleRender = useCallback(() => {
     if (renderRafRef.current !== null) return;
-    renderRafRef.current = window.requestAnimationFrame(drawFrame);
-  }, [drawFrame]);
+    renderRafRef.current = window.requestAnimationFrame(() => {
+      renderRafRef.current = null;
+      drawFrameRef.current();
+    });
+  }, []);
 
-  // Trigger render when board state updates
+  // Trigger render whenever drawFrame inputs (page, selection, tool, etc.) change
   useEffect(() => {
     scheduleRender();
-  }, [scheduleRender]);
+  }, [drawFrame, scheduleRender]);
 
   // Trigger render when lazy images finish loading
   useEffect(() => {
@@ -238,13 +262,13 @@ export function CanvasStage({ board }: CanvasStageProps) {
       laserRafRef.current = null;
       const now = performance.now();
       laserTrailRef.current = laserTrailRef.current.filter((p) => now - p.time < 700);
-      drawFrame();
+      drawFrameRef.current();
       if (laserTrailRef.current.length > 0) {
         laserRafRef.current = window.requestAnimationFrame(tick);
       }
     };
     laserRafRef.current = window.requestAnimationFrame(tick);
-  }, [drawFrame]);
+  }, []);
 
   const clientToBoard = useCallback(
     (clientX: number, clientY: number): Point => {
@@ -470,6 +494,7 @@ export function CanvasStage({ board }: CanvasStageProps) {
     if (tool === 'pen' || tool === 'hl' || tool === 'hs') {
       const snapped = snapPoint(pt, page.snap && tool !== 'hs');
       const isHl = tool === 'hl';
+      committedStrokeIdRef.current = null;
       activeStrokeRef.current = {
         id: createId('str'),
         p: [snapped],
@@ -531,6 +556,7 @@ export function CanvasStage({ board }: CanvasStageProps) {
 
     if (tool === 'shape') {
       const startPt = snapPoint(pt, page.snap);
+      committedShapeIdRef.current = null;
       draftShapeRef.current = buildShapeObject(startPt, [startPt[0] + 24, startPt[1] + 24]);
       interactionRef.current = {
         kind: 'draw-shape',
@@ -808,22 +834,38 @@ export function CanvasStage({ board }: CanvasStageProps) {
     switch (inter.kind) {
       case 'draw': {
         const draft = activeStrokeRef.current;
-        activeStrokeRef.current = null;
         if (draft && inter.points.length > 0) {
+          const rawEnd = clientToBoard(e.clientX, e.clientY);
+          const endPt =
+            inter.tool !== 'hs' && page
+              ? snapPoint(rawEnd, page.snap)
+              : rawEnd;
+          const last = inter.points[inter.points.length - 1];
+          if (last && Math.hypot(endPt[0] - last[0], endPt[1] - last[1]) >= 0.5) {
+            inter.points.push(endPt);
+          }
+
+          let finalStroke: Stroke;
           if (inter.tool === 'hs') {
             const recognized = recognizeSmartStroke(inter.points);
-            board.commitStroke({
+            finalStroke = {
               ...draft,
               p: recognized.points,
               z: recognized.closed,
-            });
+            };
           } else {
-            board.commitStroke({
+            finalStroke = {
               ...draft,
-              p: inter.points,
-            });
+              p: [...inter.points],
+            };
           }
+
+          activeStrokeRef.current = finalStroke;
+          committedStrokeIdRef.current = finalStroke.id;
+          board.commitStroke(finalStroke);
+          scheduleRender();
         } else {
+          activeStrokeRef.current = null;
           scheduleRender();
         }
         break;
@@ -836,12 +878,13 @@ export function CanvasStage({ board }: CanvasStageProps) {
       }
       case 'draw-shape': {
         const created = draftShapeRef.current;
-        draftShapeRef.current = null;
         if (created) {
+          committedShapeIdRef.current = created.id;
           board.addObject(created, true);
         } else {
-          scheduleRender();
+          draftShapeRef.current = null;
         }
+        scheduleRender();
         break;
       }
       case 'move-object':
@@ -998,23 +1041,49 @@ export function CanvasStage({ board }: CanvasStageProps) {
                 }
               }}
             />
-            <button
-              type="button"
-              style={{
-                alignSelf: 'flex-start',
-                minHeight: 34,
-                background: 'var(--primary)',
-                color: '#ffffff',
-                borderColor: 'var(--primary)',
-              }}
-              onClick={() => {
-                board.setEditingTextId(null);
-                board.commitHistorySnapshot();
-              }}
-            >
-              <IconCheck size={16} />
-              <span>تایید متن</span>
-            </button>
+            <div className="wb-text-editor-actions">
+              <button
+                type="button"
+                style={{
+                  minHeight: 34,
+                  background: 'var(--primary)',
+                  color: '#ffffff',
+                  borderColor: 'var(--primary)',
+                }}
+                onClick={() => {
+                  board.setEditingTextId(null);
+                  board.commitHistorySnapshot();
+                }}
+              >
+                <IconCheck size={16} />
+                <span>تایید متن</span>
+              </button>
+              <button
+                type="button"
+                className="icon-btn"
+                style={{ minHeight: 34, background: 'var(--surface)' }}
+                title="کوچک‌تر کردن قلم"
+                onClick={() =>
+                  board.setTextFontSize(Math.max(10, editingTextData.fontSize - 2), false)
+                }
+              >
+                A−
+              </button>
+              <span className="wb-save-pill" style={{ background: 'var(--surface)' }}>
+                {fa(editingTextData.fontSize)} px
+              </span>
+              <button
+                type="button"
+                className="icon-btn"
+                style={{ minHeight: 34, background: 'var(--surface)' }}
+                title="بزرگ‌تر کردن قلم"
+                onClick={() =>
+                  board.setTextFontSize(Math.min(96, editingTextData.fontSize + 2), false)
+                }
+              >
+                A+
+              </button>
+            </div>
           </div>
         )}
       </div>

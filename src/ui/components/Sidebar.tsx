@@ -497,6 +497,33 @@ export function Sidebar({ board, pwa, onOpenPdfModal, onInstallClick }: SidebarP
                 </div>
               </div>
 
+              <div className="wb-slider-row">
+                <div className="wb-section-title" style={{ marginBottom: 0 }}>
+                  <span>اندازه متن</span>
+                  <span>{fa(board.textFontSize)} px</span>
+                </div>
+                <input
+                  type="range"
+                  min={10}
+                  max={96}
+                  value={board.textFontSize}
+                  onChange={(e) => board.setTextFontSize(Number(e.target.value))}
+                />
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {[12, 18, 24, 36, 48].map((sz) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      className={`pill-btn ${board.textFontSize === sz ? 'is-active' : ''}`}
+                      style={{ flex: 1, minHeight: 34, padding: '0 6px', fontSize: 12 }}
+                      onClick={() => board.setTextFontSize(sz)}
+                    >
+                      {fa(sz)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div>
                 <h3 className="wb-section-title">
                   <span>استیکرهای آماده</span>

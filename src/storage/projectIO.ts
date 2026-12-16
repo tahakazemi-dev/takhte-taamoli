@@ -46,7 +46,7 @@ async function dataUrlToBlob(dataUrl: string): Promise<Blob> {
   return res.blob();
 }
 
-function collectPageImageKeys(page: BoardPage): string[] {
+export function collectPageImageKeys(page: BoardPage): string[] {
   const keys = new Set<string>();
   if (page.background.kind === 'preset') {
     keys.add(page.background.path);

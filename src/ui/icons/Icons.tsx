@@ -457,3 +457,18 @@ export function IconWifiOff({ size = 16, ...rest }: IconProps) {
     </svg>
   );
 }
+
+export function IconPdf({ size = 18, ...rest }: IconProps) {
+  return (
+    <svg {...base(size)} {...rest}>
+      <path
+        d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5A1.5 1.5 0 0 1 6 3.5z"
+        fill="#ef4444"
+        fillOpacity={0.18}
+        stroke="#dc2626"
+      />
+      <path d="M14 3.5V8h4" stroke="#dc2626" />
+      <path d="M8.5 14h2a1.2 1.2 0 0 0 0-2.4h-2V16M13.5 11.6V16m0-4.4h1.4a1.6 1.6 0 0 1 0 3.2h-1.4" stroke="#dc2626" />
+    </svg>
+  );
+}

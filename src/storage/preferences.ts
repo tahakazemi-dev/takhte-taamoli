@@ -13,7 +13,13 @@ export interface WorkspacePreferences {
   readonly hlWidth: number;
   readonly eraserWidth: number;
   readonly activeFont: FontId;
+  readonly textFontSize: number;
   readonly showWatermark: boolean;
+}
+
+export function clampTextFontSize(size: number): number {
+  if (!Number.isFinite(size)) return 24;
+  return Math.min(96, Math.max(10, Math.round(size)));
 }
 
 function defaultCollapsedForViewport(): boolean {
@@ -35,6 +41,7 @@ export const DEFAULT_PREFERENCES: WorkspacePreferences = {
   hlWidth: 22,
   eraserWidth: 24,
   activeFont: 'F2',
+  textFontSize: 24,
   showWatermark: true,
 };
 
@@ -83,6 +90,7 @@ export function loadPreferences(): WorkspacePreferences {
           ? parsed.eraserWidth
           : fallback.eraserWidth,
       activeFont: isValidFontId(parsed.activeFont) ? parsed.activeFont : fallback.activeFont,
+      textFontSize: clampTextFontSize(parsed.textFontSize ?? fallback.textFontSize),
       showWatermark:
         typeof parsed.showWatermark === 'boolean'
           ? parsed.showWatermark
@@ -99,6 +107,7 @@ export function savePreferences(partial: Partial<WorkspacePreferences>): Workspa
     ...current,
     ...partial,
     sidebarWidth: clampSidebarWidth(partial.sidebarWidth ?? current.sidebarWidth),
+    textFontSize: clampTextFontSize(partial.textFontSize ?? current.textFontSize),
   };
 
   if (typeof window !== 'undefined') {

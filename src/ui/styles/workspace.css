@@ -602,3 +602,23 @@
   padding: 24px;
   text-align: center;
 }
+
+/* Inline Text Editor Actions & Numeric Size Input */
+.wb-text-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.wb-font-size-input {
+  width: 54px;
+  min-height: 36px;
+  padding: 0 6px;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  font-size: 13px;
+  user-select: text;
+}

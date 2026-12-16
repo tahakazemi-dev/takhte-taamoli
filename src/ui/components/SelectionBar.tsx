@@ -140,6 +140,38 @@ export function SelectionBar({ board }: SelectionBarProps) {
           >
             B
           </button>
+          <span className="wb-sel-divider" />
+          <button
+            type="button"
+            className="icon-btn"
+            title="کوچک‌تر کردن اندازه متن"
+            onClick={() => board.setTextFontSize(textData.fontSize - 2)}
+          >
+            A−
+          </button>
+          <input
+            type="number"
+            className="wb-font-size-input"
+            min={10}
+            max={96}
+            value={textData.fontSize}
+            aria-label="اندازه متن (px)"
+            title="اندازه فونت به پیکسل (۱۰ تا ۹۶)"
+            onChange={(e) => {
+              const next = Number(e.target.value);
+              if (Number.isFinite(next) && next >= 10 && next <= 96) {
+                board.setTextFontSize(next);
+              }
+            }}
+          />
+          <button
+            type="button"
+            className="icon-btn"
+            title="بزرگ‌تر کردن اندازه متن"
+            onClick={() => board.setTextFontSize(textData.fontSize + 2)}
+          >
+            A+
+          </button>
           <button
             type="button"
             className="icon-btn"

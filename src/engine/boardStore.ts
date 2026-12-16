@@ -3,6 +3,7 @@ import type { StickerAsset } from '@/config/assets.manifest';
 import {
   clearWorkspaceInDb,
   clampSidebarWidth,
+  clampTextFontSize,
   exportPageAsPng,
   exportProjectJson,
   importProjectJson,
@@ -99,7 +100,9 @@ export function useBoardController() {
   const [hlWidth, setHlWidthState] = useState(initialPrefs.hlWidth);
   const [eraserWidth, setEraserWidthState] = useState(initialPrefs.eraserWidth);
   const [activeFont, setActiveFontState] = useState<FontId>(initialPrefs.activeFont);
+  const [textFontSize, setTextFontSizeState] = useState(initialPrefs.textFontSize);
   const [theme, setThemeState] = useState<'light' | 'dark'>(initialPrefs.theme);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const [sidebarWidth, setSidebarWidthState] = useState(initialPrefs.sidebarWidth);
   const [sidebarCollapsed, setSidebarCollapsedState] = useState(
     initialPrefs.sidebarCollapsed
@@ -351,6 +354,50 @@ export function useBoardController() {
     setActiveFontState(fontId);
     savePreferences({ activeFont: fontId });
   }, []);
+
+  const setTextFontSize = useCallback(
+    (size: number, recordHistory = true) => {
+      const clamped = clampTextFontSize(size);
+      setTextFontSizeState(clamped);
+      savePreferences({ textFontSize: clamped });
+
+      if (selection?.kind === 'object') {
+        const snap = latestWorkspaceRef.current;
+        const currPage = snap.pages[snap.activePageIndex];
+        const target = currPage?.objects.find(
+          (o) => o.id === selection.id && o.type === 'text'
+        );
+        if (target) {
+          const nextPages = snap.pages.map((p, i) =>
+            i === snap.activePageIndex
+              ? {
+                  ...p,
+                  objects: p.objects.map((o) =>
+                    o.id === target.id
+                      ? {
+                          ...o,
+                          bh: Math.max(o.bh, Math.round(clamped * 2.1)),
+                          data: { ...o.data, fontSize: clamped },
+                        }
+                      : o
+                  ),
+                }
+              : p
+          );
+          setPages(nextPages);
+          latestWorkspaceRef.current = { pages: nextPages, activePageIndex: snap.activePageIndex };
+          if (recordHistory) {
+            historyRef.current.push({
+              pages: nextPages,
+              activePageIndex: snap.activePageIndex,
+            });
+            syncHistoryFlags();
+          }
+        }
+      }
+    },
+    [selection, syncHistoryFlags]
+  );
 
   const toggleTheme = useCallback(() => {
     setThemeState((prev) => {
@@ -711,14 +758,14 @@ export function useBoardController() {
         latestWorkspaceRef.current.pages[latestWorkspaceRef.current.activePageIndex];
       if (!page) return;
       const bw = 240;
-      const bh = 74;
+      const bh = Math.max(64, Math.round(textFontSize * 2.6));
       const clampedX = Math.max(16, Math.min(page.width - bw - 16, x - bw / 2));
       const clampedY = Math.max(16, Math.min(page.height - bh - 16, y - bh / 2));
 
       const data: TextObjectData = {
         text: 'متن جدید',
         fontId: activeFont,
-        fontSize: 24,
+        fontSize: textFontSize,
         align: 'right',
         bold: false,
         bgColor: null,
@@ -739,7 +786,7 @@ export function useBoardController() {
       addObject(obj, true);
       setEditingTextId(obj.id);
     },
-    [activeColor, activeFont, addObject]
+    [activeColor, activeFont, addObject, textFontSize]
   );
 
   // Widgets & PDF Importer
@@ -906,6 +953,22 @@ export function useBoardController() {
     });
   }, [showWatermark]);
 
+  const exportPdf = useCallback(async () => {
+    if (exportingPdf || !imageCacheRef.current) return;
+    const snap = latestWorkspaceRef.current;
+    if (snap.pages.length === 0) return;
+    setExportingPdf(true);
+    try {
+      const { exportPagesAsPdf } = await import('@/storage/pdfExport');
+      await exportPagesAsPdf(snap.pages, {
+        showWatermark,
+        loadImage: (key) => imageCacheRef.current!.loadImageAsync(key),
+      });
+    } finally {
+      setExportingPdf(false);
+    }
+  }, [exportingPdf, showWatermark]);
+
   const exportJson = useCallback(async () => {
     const snap = latestWorkspaceRef.current;
     await exportProjectJson(snap.pages, snap.activePageIndex);
@@ -1012,6 +1075,8 @@ export function useBoardController() {
     setEraserWidth,
     activeFont,
     setActiveFont,
+    textFontSize,
+    setTextFontSize,
     theme,
     toggleTheme,
     sidebarWidth,
@@ -1064,6 +1129,8 @@ export function useBoardController() {
     addTangramSet,
     importPdfPages,
     exportPng,
+    exportPdf,
+    exportingPdf,
     exportJson,
     importJson,
     resetProject,
