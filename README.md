@@ -20,19 +20,3 @@ npm run dev        # اجرای سرور توسعه محلی
 npm run build      # بررسی تایپ‌اسکریپت و ساخت نسخه نهایی در dist/
 npm run preview    # پیش‌نمایش نسخه بیلدشده مشابه محیط واقعی
 ```
-
-## مراحل انتشار روی GitHub Pages
-
-1. در گیت‌هاب یک مخزن (Repository) جدید بسازید.
-2. داخل پوشه پروژه دستورات زیر را بزنید (آدرس مخزن خودتان را جایگزین کنید):
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial release of modular Takhte Taamoli PWA"
-   git branch -M main
-   git remote add origin https://github.com/USERNAME/REPO_NAME.git
-   git push -u origin main
-   ```
-3. در گیت‌هاب به مسیر **Settings → Pages** بروید.
-4. در بخش **Build and deployment → Source** گزینه **GitHub Actions** را انتخاب کنید.
-5. ورک‌فلوی `.github/workflows/deploy.yml` به‌صورت خودکار پروژه را بیلد و روی آدرس `https://USERNAME.github.io/REPO_NAME/` منتشر می‌کند.
