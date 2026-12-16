@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="penGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb923c" />
+      <stop offset="100%" stop-color="#ea580c" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded royal-blue app backdrop -->
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#bgGrad)" />
+
+  <!-- Subtle outer frame highlight -->
+  <rect
+    x="24"
+    y="24"
+    width="464"
+    height="464"
+    rx="108"
+    fill="none"
+    stroke="#ffffff"
+    stroke-opacity="0.22"
+    stroke-width="6"
+  />
+
+  <!-- Inner classroom whiteboard card -->
+  <rect x="86" y="102" width="340" height="278" rx="34" fill="#ffffff" />
+  <rect
+    x="98"
+    y="114"
+    width="316"
+    height="254"
+    rx="26"
+    fill="#f8fafc"
+    stroke="#e2e8f0"
+    stroke-width="4"
+  />
+
+  <!-- Friendly math & drawing motifs inside the board -->
+  <circle cx="170" cy="202" r="40" fill="#10b981" fill-opacity="0.22" stroke="#10b981" stroke-width="11" />
+  <path
+    d="M148 310 C 195 270, 240 340, 305 280"
+    fill="none"
+    stroke="#2563eb"
+    stroke-width="14"
+    stroke-linecap="round"
+  />
+
+  <!-- Playful star sparkle -->
+  <path
+    d="M352 146 L362 170 L388 172 L368 189 L374 214 L352 200 L330 214 L336 189 L316 172 L342 170 Z"
+    fill="#facc15"
+    stroke="#eab308"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+
+  <!-- Bottom board tray -->
+  <rect x="136" y="392" width="240" height="20" rx="10" fill="#bfdbfe" />
+
+  <!-- Vibrant orange marker/pencil overlapping corner -->
+  <g transform="translate(310 286) rotate(-38)">
+    <rect x="-18" y="-70" width="36" height="128" rx="10" fill="url(#penGrad)" stroke="#ffffff" stroke-width="6" />
+    <path d="M-15 56 L0 86 L15 56 Z" fill="#fef3c7" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" />
+    <circle cx="0" cy="80" r="5" fill="#1e293b" />
+  </g>
+</svg>
